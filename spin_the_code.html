@@ -1,0 +1,514 @@
+<title>Spin the Code</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a game show stage for the projector. Scoreboard across the top, wheel on the left, letter board on the right; stacks on phones. */
+:root{
+  --stage:#10202A;       /* deep stage blue, behind everything */
+  --stage-2:#172E3A;     /* raised panels */
+  --line:#2A4654;
+  --ink:#F3EEDF;         /* main text on stage */
+  --muted:#A9BCC2;
+  --tile:#F6EFD9;        /* puzzle tile face */
+  --tile-ink:#132028;
+  --tile-hidden:#2F7F77; /* unrevealed tile */
+  --brass:#E1B34C;       /* the one loud accent: pointer, spin, active team */
+  --teal:#2F9D92; --coral:#E06A50; --amber:#D99A2B; --violet:#8C7BC4;
+  --good:#62C79B; --bad:#F08A75;
+  --display:"Anybody", "Arial Narrow", Impact, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Calibri, Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  background-image:radial-gradient(120% 70% at 30% 0%, #1D3B48 0%, transparent 60%);}
+.wrap{overflow-x:clip;max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--display);line-height:1.05;text-wrap:balance}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.brand h1{font-size:clamp(34px,5.5vw,56px);font-weight:900;font-stretch:130%;letter-spacing:.01em;text-transform:uppercase}
+.brand h1 span{color:var(--brass)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.roundinfo{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.roundinfo b{color:var(--ink)}
+
+/* scoreboard */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.team{background:var(--stage-2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;transition:border-color .2s, transform .2s}
+.team .nm{font-weight:700;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.team .rd{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;grid-row:span 2;text-align:right}
+.team .tt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.team.on{border-color:var(--brass);transform:translateY(-2px);box-shadow:0 6px 20px rgba(225,179,76,.18)}
+.player{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+.stat{background:var(--stage-2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px;min-width:0}
+.stat .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .vl{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat.name{border-color:var(--brass)}
+.stat.name .vl{font-size:22px;font-family:var(--body);font-weight:700}
+.hearts{letter-spacing:4px;color:var(--bad)}
+.hearts .off{color:#3A505A}
+
+/* stage */
+.stagegrid{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.stagegrid{grid-template-columns:1fr}}
+.wheelzone{display:grid;justify-items:center;gap:14px}
+.wheelbox{position:relative;width:min(100%,400px);aspect-ratio:1;max-width:100%}
+.wheelbox canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 8px #0B171E, 0 0 0 11px var(--brass), 0 18px 40px rgba(0,0,0,.45)}
+.pointer{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--brass);filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));z-index:2}
+.hub{position:absolute;inset:41%;border-radius:50%;background:var(--stage);border:4px solid var(--brass);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-stretch:130%;font-size:clamp(11px,2.4vw,15px);color:var(--brass);text-align:center;line-height:1}
+.spin{font-family:var(--display);font-weight:900;font-stretch:140%;font-size:24px;letter-spacing:.06em;text-transform:uppercase;background:var(--brass);color:#1A1405;border:0;border-radius:999px;padding:12px 40px;box-shadow:0 5px 0 #8A6A22}
+.spin:active{transform:translateY(3px);box-shadow:0 2px 0 #8A6A22}
+.spin:disabled{background:#4A5A60;color:#9AA8AD;box-shadow:0 5px 0 #2E3A3F;cursor:not-allowed}
+.landed{min-height:30px;font-family:var(--display);font-stretch:120%;font-weight:800;font-size:22px;color:var(--brass);text-align:center;font-variant-numeric:tabular-nums}
+
+/* board */
+.boardzone{display:grid;gap:14px;min-width:0}
+.topicrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.topic{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--stage-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--brass)}
+.board{background:#0B171E;border:3px solid var(--line);border-radius:12px;padding:18px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px 22px;min-height:150px}
+.word{display:flex;gap:5px}
+.tile{width:clamp(22px,3.6vw,44px);height:clamp(30px,4.8vw,58px);border-radius:4px;background:var(--tile-hidden);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-stretch:110%;font-size:clamp(16px,3vw,36px);color:var(--tile-ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tile.shown{background:var(--tile);animation:flip .45s ease both}
+.tile.lit{background:var(--brass)}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+.clue{background:var(--stage-2);border-radius:10px;padding:12px 16px;font-size:18px}
+.clue b{color:var(--brass);font-size:13px;letter-spacing:.1em;text-transform:uppercase;display:block}
+.status{min-height:52px;font-size:18px;font-weight:700;padding:12px 16px;border-radius:10px;background:var(--stage-2);border-left:6px solid var(--muted)}
+.status.good{border-left-color:var(--good)}
+.status.bad{border-left-color:var(--bad)}
+.status.ask{border-left-color:var(--brass)}
+
+.keys{display:grid;gap:8px}
+.keys .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.key{width:40px;height:44px;border-radius:6px;border:2px solid var(--line);background:var(--stage-2);color:var(--ink);font-family:var(--display);font-weight:800;font-size:20px}
+.key.vowel{border-color:#4B5F8A}
+.key:not(:disabled):hover{border-color:var(--brass)}
+.key:disabled{opacity:.35;cursor:not-allowed}
+.key.used{opacity:1;background:transparent;color:#56717B;text-decoration:line-through;border-style:dashed}
+.key.ready{border-color:var(--brass);background:#3A3220}
+@media (max-width:480px){.key{width:34px;height:40px;font-size:17px}}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--line);background:var(--stage-2);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:700}
+.btn:not(:disabled):hover{border-color:var(--brass)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.solveform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--stage-2);border-radius:10px;padding:12px}
+.solveform label{font-weight:700;width:100%}
+.solveform input{flex:1 1 220px;min-width:0;font:inherit;font-size:18px;text-transform:uppercase;padding:9px 12px;border-radius:8px;border:2px solid var(--line);background:#0B171E;color:var(--ink)}
+
+.reveal{background:var(--tile);color:var(--tile-ink);border-radius:12px;padding:18px 20px;display:grid;gap:8px}
+.reveal h2{font-size:clamp(22px,3.4vw,32px);font-stretch:115%}
+.reveal p{margin:0;max-width:70ch}
+.reveal .btn{justify-self:start;background:var(--stage);color:var(--ink);border-color:var(--stage)}
+
+.final{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px;background:var(--stage-2);border-radius:12px;border:2px solid var(--brass)}
+.final h2{font-size:clamp(28px,5vw,48px);font-stretch:130%;color:var(--brass);text-transform:uppercase}
+.final ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:18px;font-variant-numeric:tabular-nums}
+
+/* settings and rules */
+details.panel{background:var(--stage-2);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details.panel summary{cursor:pointer;font-weight:700;padding:12px 0}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:16px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.setgrid legend{font-weight:700;padding:0 4px}
+.setgrid input[type=text],.setgrid select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:#0B171E;color:var(--ink);width:100%}
+.setgrid label.ck{display:flex;gap:8px;align-items:center}
+.rules{margin:0 0 14px;padding-left:20px;display:grid;gap:4px;max-width:80ch}
+footer{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){.tile.shown{animation:none}.team{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Spin the <span>Code</span></h1>
+      <p>KSG3613 Introduction to Ethics · single player · <a href="index.html#review" style="color:inherit">Back to the book</a></p>
+    </div>
+    <div class="roundinfo" id="roundInfo" aria-live="polite"></div>
+  </header>
+
+  <section class="scores player" id="scores" aria-label="Your scores"></section>
+
+  <main class="stagegrid">
+    <section class="wheelzone" aria-label="Wheel">
+      <div class="wheelbox">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
+        <div class="hub" aria-hidden="true">SPIN<br>THE<br>CODE</div>
+      </div>
+      <button class="spin" id="spinBtn" type="button">Spin</button>
+      <div class="landed" id="landed" aria-live="polite"></div>
+    </section>
+
+    <section class="boardzone" aria-label="Puzzle">
+      <div class="topicrow"><span class="topic" id="topic"></span><span id="pzCount" style="color:var(--muted);font-size:14px"></span></div>
+      <div class="board" id="board" role="img" aria-label="Puzzle board"></div>
+      <div class="clue"><b>Clue</b><span id="clue"></span></div>
+      <div class="status ask" id="status" role="status" aria-live="polite"></div>
+
+      <div class="keys" id="keysWrap">
+        <span class="lab">Consonants: earn the spin value for each one</span>
+        <div class="row" id="consonants"></div>
+        <span class="lab">Vowels: cost 250 from this puzzle's score</span>
+        <div class="row" id="vowels"></div>
+      </div>
+
+      <div class="actions" id="actions">
+        <button class="btn" id="vowelBtn" type="button">Buy a vowel (250)</button>
+        <button class="btn primary" id="solveBtn" type="button">Solve the puzzle</button>
+        <button class="btn" id="skipBtn" type="button">Give up and reveal</button>
+      </div>
+
+      <form class="solveform" id="solveForm" hidden>
+        <label for="solveInput">Type your answer</label>
+        <input id="solveInput" type="text" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="submit">Check answer</button>
+        <button class="btn" type="button" id="solveCancel">Cancel</button>
+      </form>
+
+      <section class="reveal" id="reveal" hidden>
+        <h2 id="revealTitle"></h2>
+        <p id="revealText"></p>
+        <button class="btn" id="nextBtn" type="button">Next puzzle</button>
+      </section>
+
+      <section class="final" id="final" hidden>
+        <h2>Game over</h2>
+        <ol id="finalList"></ol>
+        <button class="btn primary" id="againBtn" type="button">Play again</button>
+      </section>
+    </section>
+  </main>
+
+  <details class="panel" id="settings">
+    <summary>Game settings: name, topics and length</summary>
+    <div class="setgrid">
+      <fieldset>
+        <legend>Player</legend>
+        <label for="playerName">Your name</label>
+        <input type="text" id="playerName" value="Player" autocomplete="name">
+      </fieldset>
+      <fieldset id="topicSet">
+        <legend>Topics</legend>
+      </fieldset>
+      <fieldset>
+        <legend>Length</legend>
+        <label for="roundCount">Number of puzzles</label>
+        <select id="roundCount"><option>3</option><option selected>5</option><option>8</option><option>12</option></select>
+        <p id="setMsg" style="margin:0;color:var(--bad);min-height:1.5em" role="alert"></p>
+        <button class="btn primary" id="newGameBtn" type="button">Start a new game</button>
+      </fieldset>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>How to play</summary>
+    <ol class="rules">
+      <li>Spin the wheel. On a number, call a consonant. You earn that amount each time it appears.</li>
+      <li>After a correct letter, spin again, buy a vowel for 250, or solve.</li>
+      <li>You have 3 chances per puzzle. A wrong letter, a wrong answer or Lose a Turn costs one chance.</li>
+      <li>Bankrupt wipes your score for this puzzle, but you keep your chances.</li>
+      <li>Solve the puzzle to bank your puzzle score plus a 500 bonus. Run out of chances and the puzzle is lost.</li>
+      <li>Read the explanation after each puzzle. You can type letters on your keyboard and press the space bar to spin.</li>
+    </ol>
+  </details>
+
+  <footer>Terms and clues based on Welfel, E. R. (2016). Ethics in counseling and psychotherapy (6th ed.). Cengage Learning. Prepared by Dr. Priyalatha Govindasamy, Department of Psychology, Universiti Pendidikan Sultan Idris.</footer>
+</div>
+
+<script>
+(function(){
+const PUZZLES = [
+ ["Foundations","MORAL SENSITIVITY","Rest's first component: noticing that a situation has an ethical side.","Without moral sensitivity, the other three components never start. Mitchell harmed Maria simply by not noticing the issue in time."],
+ ["Foundations","MORAL MOTIVATION","Choosing ethical values over competing ones, such as wanting a quiet workplace.","Knowing what is right is not the same as doing it. Only about half of students say they would act on what they know is right."],
+ ["Foundations","NONMALEFICENCE","The principle often summed up as above all, do no harm.","When principles clash, avoiding harm usually comes first."],
+ ["Foundations","POSITIVE ETHICS","Aiming for the ideals of the profession, not just avoiding breaking rules.","Positive ethics asks you to reach for your best practice, not only stay out of trouble."],
+ ["Foundations","VIRTUE ETHICS","Asks what kind of person a good professional should be.","Virtue ethics looks at character: integrity, compassion and trustworthiness."],
+ ["Decision model","CRITICAL EVALUATIVE REASONING","Slow, deliberate thinking that checks your gut reaction.","Listen to your intuition, then check it against codes, laws, research and principles."],
+ ["Decision model","INTUITIVE REASONING","A fast, emotional gut reaction to an ethical question.","Intuition is useful as a first signal, but it is unreliable on its own."],
+ ["Decision model","FOLLOW THE STRICTEST RULE","Step 4 advice when two codes or laws say different things.","Check every code and law that applies, and meet the highest standard among them."],
+ ["Decision model","CONSULT YOUR SUPERVISOR","Step 7 of the ten step model.","Consultation helps you see what you are missing. Protect the client's identity, and remember you stay accountable."],
+ ["Decision model","REFLECT ON THE OUTCOME","Step 10, after deciding, acting and documenting.","Reflection turns each dilemma into learning for the next one."],
+ ["Competence","KNOWLEDGE SKILL AND DILIGENCE","The three parts of competence.","Competence means knowing enough, applying it well with real clients, and putting the client first."],
+ ["Competence","SCOPE OF PRACTICE","The range of services you are trained and qualified to provide.","No one is skilled at everything. Stay within your scope, and refer or get supervision when a case is beyond it."],
+ ["Competence","STANDARD OF CARE","What a reasonable, careful professional would do in the same situation.","Negligence is judged against this standard, and insurance limits do not lower it."],
+ ["Competence","DUTY BREACH INJURY CAUSE","The four elements that must all be present for negligence.","Ordinary mistakes are not negligence. All four elements must be shown."],
+ ["Competence","SELF CARE IS AN ETHICAL DUTY","It protects against burnout, which wears competence down.","Set limits, seek support, and pause your work if personal problems could harm clients."],
+ ["Confidentiality","PRIVILEGED COMMUNICATION","The client's legal right to stop a court forcing disclosure.","Privilege belongs to the client, not the counsellor. You assert it on the client's behalf."],
+ ["Confidentiality","CONTACT CONFIDENTIALITY","Keeping private even the fact that someone is your client.","If someone phones to ask whether a person is your client, you neither confirm nor deny it."],
+ ["Confidentiality","DUTY TO PROTECT","The duty created by the Tarasoff case.","The duty is to protect a person at risk, not just to warn them. Share only what relates to the threat."],
+ ["Confidentiality","MANDATED REPORTING","Required for suspected child abuse, usually within 24 hours.","A reasonable suspicion is enough. You do not need proof."],
+ ["Confidentiality","NEVER IGNORE A SUBPOENA","But never just hand over the records either.","With your own lawyer, assert privilege and let a judge decide."],
+ ["Informed consent","THE LAW OF NO SURPRISES","Behnke's name for the idea behind informed consent.","Clients have a right to know what they are agreeing to before they start."],
+ ["Informed consent","INFORMED REFUSAL","From Truman v. Thomas: explain what happens if treatment is declined.","Clients need to know the consequences of saying no, as well as yes."],
+ ["Informed consent","NOTICE IS NOT CONSENT","Telling clients what will happen is not the same as their agreement.","A signed blanket form does not meet the standard. Consent needs real understanding and agreement."],
+ ["Informed consent","EMPOWERED COLLABORATION","Pomerantz's view of counselling as a partnership.","Counselling is not done to a passive client by an expert. It is shared decision making."],
+ ["Informed consent","SEEK ASSENT FROM MINORS","What the codes ask counsellors to do alongside parental consent.","The older the child, the closer assent should come to full consent."],
+ ["Power and boundaries","POWER DIFFERENTIAL","Why a client's agreement to a personal relationship is not truly free.","The professional holds far more power, so the responsibility always lies with the professional."],
+ ["Power and boundaries","SLIPPERY SLOPE","Small boundary crossings that can lead to serious violations.","Serious misconduct is usually preceded by smaller steps, such as personal self disclosure and meetings outside sessions."],
+ ["Power and boundaries","INTRUSIVE ADVOCACY","Pressuring a harmed client to file a complaint.","Give information about the options, but the decision to complain belongs to the client."],
+ ["Power and boundaries","ATTRACTION IS NOT MISCONDUCT","Feeling it is human. Acting on it is the violation.","Consult a supervisor, keep the focus on the client, and refer if the feelings persist."],
+ ["Power and boundaries","ASK PERMISSION BEFORE TOUCH","Advice for any physical contact, even a supportive one.","Check your motive, respect culture, and consider the client's history and comfort."],
+ ["Community practice","FEE SPLITTING","Paying or receiving a fee just for a referral.","It is a kickback and is prohibited, unless the fee pays for a real service such as office space."],
+ ["Community practice","UPCODING","Changing a diagnosis to get paid by an insurer.","Misrepresenting a diagnosis to gain payment is fraud, as well as unethical."],
+ ["Community practice","CLIENT ABANDONMENT","Stopping needed services without cause or a proper referral.","When you must end services, plan ahead and help the client move to suitable care."],
+ ["Community practice","LEAST RESTRICTIVE ENVIRONMENT","The standard for involuntary commitment.","Protect safety while taking away as little freedom as possible."],
+ ["Community practice","CLEAN WELL LIT ROOM","Haas and Malouf's test: would you explain your reasons openly to colleagues?","If you would be uncomfortable explaining a decision to trusted colleagues, think again."],
+ ["Supervision","VICARIOUS LIABILITY","Supervisors can be liable for a supervisee's negligence.","Even good supervision does not remove this risk entirely, so document carefully and stay closely involved."],
+ ["Supervision","GATEKEEPERS OF THE PROFESSION","What supervisors are, as the last check before new professionals qualify.","Supervisors must act when a supervisee is not competent, to protect the public."],
+ ["Supervision","DUE PROCESS RIGHTS","Supervisees' rights to feedback, evaluation and appeal.","Never give a failing final evaluation without earlier warning and a clear plan to improve."],
+ ["Supervision","RESPONDEAT SUPERIOR","Latin for let the master respond.","This is the legal basis of vicarious liability for supervisors."],
+ ["Supervision","MYTH OF SAMENESS","What supervisors must reject in multicultural supervision.","Different worldviews are not a deficiency. Talk openly about cultural differences."]
+];
+const TOPICS = [...new Set(PUZZLES.map(p => p[0]))];
+const VOWELS = "AEIOU", CONS = "BCDFGHJKLMNPQRSTVWXYZ";
+const SEGS = [500,"BANKRUPT",300,700,450,600,350,800,"LOSE A TURN",550,400,900,500,650,300,1000];
+const VOWEL_COST = 250, SOLVE_BONUS = 500;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-GB");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let S = null, spinning = false;
+const CHANCES = 3;
+
+/* ---------- settings ---------- */
+TOPICS.forEach((t, i) => {
+  const l = document.createElement("label"); l.className = "ck";
+  l.innerHTML = '<input type="checkbox" id="topic' + i + '" checked> ' + t;
+  $("topicSet").appendChild(l);
+});
+function readSettings(){
+  const topics = TOPICS.filter((t, i) => $("topic" + i).checked);
+  return { name: ($("playerName").value || "Player").trim().slice(0, 30), topics, rounds: +$("roundCount").value };
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newGame(cfg){
+  const pool = PUZZLES.map((p, i) => i).filter(i => cfg.topics.includes(PUZZLES[i][0]));
+  S = { player: { name: cfg.name, round: 0, total: 0, solved: 0 }, chances: CHANCES, deck: shuffle(pool).slice(0, Math.min(cfg.rounds, pool.length)),
+        roundNo: 0, puzzle: null, guessed: [], spin: null, phase: "spin", msg: "", tone: "ask", rot: S ? S.rot : 0, landed: "" };
+  startPuzzle();
+}
+$("newGameBtn").addEventListener("click", () => {
+  const cfg = readSettings();
+  if (!cfg.topics.length) { $("setMsg").textContent = "Choose at least one topic."; return; }
+  $("setMsg").textContent = "";
+  newGame(cfg); $("settings").open = false; $("spinBtn").focus();
+});
+$("againBtn").addEventListener("click", () => { const c = readSettings(); if (!c.topics.length) c.topics = TOPICS; newGame(c); $("spinBtn").focus(); });
+
+/* ---------- puzzle flow ---------- */
+function startPuzzle(){
+  S.puzzle = S.deck[S.roundNo]; S.guessed = []; S.spin = null; S.landed = "";
+  S.player.round = 0; S.chances = CHANCES;
+  S.phase = "spin"; say("Spin the wheel to start.", "ask");
+  render();
+}
+function answer(){ return PUZZLES[S.puzzle][1]; }
+function letters(){ return answer().replace(/[^A-Z]/g, ""); }
+function count(L){ return letters().split("").filter(c => c === L).length; }
+function consLeft(){ return [...new Set(letters())].some(c => CONS.includes(c) && !S.guessed.includes(c)); }
+function vowelsLeft(){ return [...VOWELS].some(v => !S.guessed.includes(v)); }
+function say(m, tone){ S.msg = m; S.tone = tone || "ask"; }
+function loseChance(m){
+  S.chances--; S.spin = null; S.phase = "spin";
+  if (S.chances <= 0) { finishPuzzle(false, m + " You are out of chances."); return true; }
+  say(m + " You lose a chance. " + S.chances + (S.chances === 1 ? " chance" : " chances") + " left.", "bad");
+  return false;
+}
+
+function pickLetter(L){
+  if (S.guessed.includes(L)) return;
+  const pl = S.player;
+  const isC = CONS.includes(L);
+  if (!((S.phase === "letter" && isC) || (S.phase === "vowel" && !isC))) return;
+  S.guessed.push(L); const n = count(L);
+  if (n) {
+    let m = L + " appears " + n + (n === 1 ? " time" : " times") + ".";
+    if (isC) { const won = n * S.spin; pl.round += won; m += " You earn " + fmt(won) + "."; }
+    S.phase = "spin"; S.spin = null; say(m + " Spin again, buy a vowel or solve.", "good"); flash(L);
+  } else { S.landed = ""; if (loseChance("No " + L + " in this puzzle.")) return; }
+  render();
+}
+let lit = null;
+function flash(L){ lit = L; setTimeout(() => { lit = null; renderBoard(); }, 1400); }
+
+$("vowelBtn").addEventListener("click", () => {
+  const pl = S.player;
+  if (S.phase !== "spin" || pl.round < VOWEL_COST || !vowelsLeft()) return;
+  pl.round -= VOWEL_COST; S.phase = "vowel"; say("Vowel bought. Choose A, E, I, O or U.", "ask"); render();
+});
+$("skipBtn").addEventListener("click", () => {
+  if (S.phase === "solved" || S.phase === "over" || spinning) return;
+  if (!$("skipBtn").dataset.sure) { $("skipBtn").dataset.sure = "1"; $("skipBtn").textContent = "Click again to give up"; setTimeout(() => { delete $("skipBtn").dataset.sure; $("skipBtn").textContent = "Give up and reveal"; }, 3000); return; }
+  delete $("skipBtn").dataset.sure; $("skipBtn").textContent = "Give up and reveal";
+  finishPuzzle(false, "You gave up on this one.");
+});
+$("solveBtn").addEventListener("click", () => {
+  if (S.phase !== "spin" || spinning) return;
+  $("solveForm").hidden = false; $("solveInput").value = ""; $("solveInput").focus();
+});
+$("solveCancel").addEventListener("click", () => { $("solveForm").hidden = true; $("solveBtn").focus(); });
+$("solveForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const guess = $("solveInput").value.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!guess) return;
+  $("solveForm").hidden = true;
+  if (guess === letters()) finishPuzzle(true);
+  else if (!loseChance("Not quite. That is not the answer.")) render();
+});
+function finishPuzzle(won, why){
+  [...new Set(letters())].forEach(c => { if (!S.guessed.includes(c)) S.guessed.push(c); });
+  const p = PUZZLES[S.puzzle], pl = S.player;
+  if (won) { const pts = pl.round + SOLVE_BONUS; pl.total += pts; pl.solved++;
+    $("revealTitle").textContent = "Solved! You bank " + fmt(pts) + "."; say("Solved: " + p[1] + ".", "good"); }
+  else { $("revealTitle").textContent = "The answer: " + p[1]; say((why ? why + " " : "") + "No points for this puzzle.", "bad"); }
+  pl.round = 0; S.spin = null; S.landed = "";
+  $("revealText").textContent = p[3];
+  S.phase = "solved";
+  $("nextBtn").textContent = S.roundNo + 1 >= S.deck.length ? "See my result" : "Next puzzle";
+  render(); $("nextBtn").focus();
+}
+$("nextBtn").addEventListener("click", () => {
+  S.roundNo++;
+  if (S.roundNo >= S.deck.length) { S.phase = "over"; say("Game over.", "good"); render(); $("againBtn").focus(); return; }
+  startPuzzle();
+});
+
+/* ---------- wheel ---------- */
+const cv = $("wheel"), ctx = cv.getContext("2d");
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawWheel(){
+  const W = cv.width, R = W / 2, seg = Math.PI * 2 / SEGS.length;
+  const fills = [cssVar("--teal"), cssVar("--coral"), cssVar("--amber"), cssVar("--violet")];
+  ctx.clearRect(0, 0, W, W);
+  SEGS.forEach((v, i) => {
+    const a0 = -Math.PI / 2 + i * seg, a1 = a0 + seg;
+    ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = v === "BANKRUPT" ? "#0B0F12" : v === "LOSE A TURN" ? "#F3EEDF" : fills[i % 4];
+    ctx.fill(); ctx.strokeStyle = "#0B171E"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + seg / 2);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const special = typeof v === "string";
+    ctx.fillStyle = v === "LOSE A TURN" ? "#132028" : "#FFFFFF";
+    ctx.font = (special ? "800 34px " : "900 52px ") + 'Anybody, "Arial Narrow", Impact, sans-serif';
+    ctx.fillText(special ? v : String(v), R - 26, 0);
+    ctx.restore();
+  });
+}
+function segAt(rot){ const seg = 360 / SEGS.length; const pos = ((360 - (rot % 360)) % 360 + 360) % 360; return Math.floor(pos / seg) % SEGS.length; }
+function setRot(r, ms){ cv.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.12,.62,.08,1)" : "none"; cv.style.transform = "rotate(" + r + "deg)"; }
+
+function spin(){
+  if (spinning || !S || S.phase !== "spin" || !consLeft()) return;
+  spinning = true; $("solveForm").hidden = true;
+  const seg = 360 / SEGS.length, idx = Math.floor(Math.random() * SEGS.length);
+  const pos = idx * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.7;
+  const cur = S.rot % 360, want = (360 - pos + 360) % 360;
+  const delta = 360 * (reduced ? 1 : 5) + ((want - cur + 360) % 360);
+  S.rot += delta; const ms = reduced ? 400 : 4200;
+  S.landed = ""; say("Spinning…", "ask"); render();
+  setRot(S.rot, ms);
+  setTimeout(() => { spinning = false; landed(SEGS[segAt(S.rot)]); }, ms + 60);
+}
+function landed(v){
+  const pl = S.player;
+  if (v === "BANKRUPT") { S.landed = "Bankrupt"; pl.round = 0; S.phase = "spin"; say("Bankrupt! Your score for this puzzle is wiped. Spin again.", "bad"); }
+  else if (v === "LOSE A TURN") { S.landed = "Lose a Turn"; if (loseChance("Lose a Turn.")) return; }
+  else { S.spin = v; S.landed = fmt(v); S.phase = "letter"; say(fmt(v) + " per letter. Call a consonant.", "ask"); }
+  render();
+}
+$("spinBtn").addEventListener("click", spin);
+document.addEventListener("keydown", e => {
+  if (!S || e.target.closest("input,select,textarea,summary") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " " && document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement !== $("spinBtn")) return;
+  const k = e.key.toUpperCase();
+  if (e.key === " " && S.phase === "spin") { e.preventDefault(); spin(); }
+  else if (/^[A-Z]$/.test(k)) pickLetter(k);
+});
+
+/* ---------- render ---------- */
+function renderBoard(){
+  const b = $("board"); b.innerHTML = "";
+  if (S.puzzle == null) return;
+  answer().split(" ").forEach(w => {
+    const wd = document.createElement("div"); wd.className = "word";
+    [...w].forEach(c => {
+      const t = document.createElement("div"); const shown = S.guessed.includes(c);
+      t.className = "tile" + (shown ? " shown" : "") + (shown && c === lit ? " lit" : "");
+      t.textContent = shown ? c : ""; wd.appendChild(t);
+    });
+    b.appendChild(wd);
+  });
+  const hidden = letters().split("").filter(c => !S.guessed.includes(c)).length;
+  b.setAttribute("aria-label", "Puzzle board: " + answer().split(" ").map(w => [...w].map(c => S.guessed.includes(c) ? c : "blank").join(" ")).join(", space, ") + ". " + hidden + " letters hidden.");
+}
+function renderKeys(){
+  const mk = (box, set, isV) => {
+    box.innerHTML = "";
+    [...set].forEach(L => {
+      const k = document.createElement("button"); k.type = "button"; k.className = "key" + (isV ? " vowel" : ""); k.textContent = L;
+      const used = S.guessed.includes(L);
+      const live = !used && !spinning && (isV ? S.phase === "vowel" : S.phase === "letter");
+      if (used) k.classList.add("used"); if (live) k.classList.add("ready");
+      k.disabled = !live; k.setAttribute("aria-label", L + (used ? ", already called" : ""));
+      k.addEventListener("click", () => pickLetter(L)); box.appendChild(k);
+    });
+  };
+  mk($("consonants"), CONS, false); mk($("vowels"), VOWELS, true);
+}
+function render(){
+  const p = PUZZLES[S.puzzle] || ["", "", "", ""];
+  const over = S.phase === "over", solved = S.phase === "solved";
+  $("roundInfo").innerHTML = over ? "<b>Game over</b>" : "Puzzle <b>" + (S.roundNo + 1) + "</b> of <b>" + S.deck.length + "</b>";
+  const pl = S.player, sc = $("scores");
+  const hearts = '<span class="hearts" aria-label="' + S.chances + ' of ' + CHANCES + ' chances left">' + Array.from({length: CHANCES}, (_, i) => i < S.chances ? "♥" : '<span class="off">♥</span>').join("") + '</span>';
+  sc.innerHTML = '<div class="stat name"><span class="lb">Player</span><span class="vl" id="pName"></span></div>' +
+    '<div class="stat"><span class="lb">This puzzle</span><span class="vl">' + fmt(pl.round) + '</span></div>' +
+    '<div class="stat"><span class="lb">Banked</span><span class="vl">' + fmt(pl.total) + '</span></div>' +
+    '<div class="stat"><span class="lb">Chances</span><span class="vl">' + (over || solved ? "Done" : hearts) + '</span></div>' +
+    '<div class="stat"><span class="lb">Solved</span><span class="vl">' + pl.solved + ' / ' + S.deck.length + '</span></div>';
+  $("pName").textContent = pl.name;
+  $("topic").textContent = p[0]; $("clue").textContent = p[2];
+  $("pzCount").textContent = over ? "" : letters().length + " letters";
+  const st = $("status"); st.textContent = S.msg; st.className = "status " + S.tone;
+  $("landed").textContent = S.landed;
+  renderBoard(); renderKeys();
+  const live = S.phase === "spin" && !spinning;
+  $("spinBtn").disabled = !live || !consLeft();
+  $("spinBtn").textContent = live && !consLeft() ? "No consonants left" : "Spin";
+  $("vowelBtn").disabled = !live || pl.round < VOWEL_COST || !vowelsLeft();
+  $("solveBtn").disabled = !live;
+  $("skipBtn").disabled = spinning || solved || over;
+  $("keysWrap").hidden = over; $("actions").hidden = solved || over;
+  $("reveal").hidden = !solved; $("final").hidden = !over;
+  if (over) {
+    const pct = S.deck.length ? pl.solved / S.deck.length : 0;
+    $("finalList").innerHTML = "";
+    [pl.name + ", you banked " + fmt(pl.total) + ".", "You solved " + pl.solved + " of " + S.deck.length + " puzzles.",
+     pct >= 0.8 ? "Excellent. You know your ethics terms well." : pct >= 0.5 ? "Good work. Play again to learn the ones you missed." : "Keep going. Review the chapter slides, then try again."]
+      .forEach(t => { const li = document.createElement("li"); li.textContent = t; $("finalList").appendChild(li); });
+  }
+  if (live && !consLeft() && S.msg.indexOf("No consonants") < 0) { S.msg += " All consonants are showing. Buy a vowel or solve."; st.textContent = S.msg; }
+}
+
+/* ---------- start ---------- */
+function start(data){
+  drawWheel();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+  if (data && data.S && data.S.player) { S = data.S; setRot(S.rot, 0); render(); }
+  else newGame(readSettings());
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>

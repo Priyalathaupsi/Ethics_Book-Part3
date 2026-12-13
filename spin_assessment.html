@@ -1,0 +1,645 @@
+<title>Spin the Code: Assessment</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a game show stage for the projector. Scoreboard across the top, wheel on the left, letter board on the right; stacks on phones. */
+:root{
+  --stage:#10202A;       /* deep stage blue, behind everything */
+  --stage-2:#172E3A;     /* raised panels */
+  --line:#2A4654;
+  --ink:#F3EEDF;         /* main text on stage */
+  --muted:#A9BCC2;
+  --tile:#F6EFD9;        /* puzzle tile face */
+  --tile-ink:#132028;
+  --tile-hidden:#2F7F77; /* unrevealed tile */
+  --brass:#E1B34C;       /* the one loud accent: pointer, spin, active team */
+  --teal:#2F9D92; --coral:#E06A50; --amber:#D99A2B; --violet:#8C7BC4; --sky:#4F9BD0;
+  --good:#62C79B; --bad:#F08A75;
+  --display:"Anybody", "Arial Narrow", Impact, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Calibri, Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  background-image:radial-gradient(120% 70% at 30% 0%, #1D3B48 0%, transparent 60%);}
+.wrap{overflow-x:clip;max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--display);line-height:1.05;text-wrap:balance}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.brand h1{font-size:clamp(34px,5.5vw,56px);font-weight:900;font-stretch:130%;letter-spacing:.01em;text-transform:uppercase}
+.brand h1 span{color:var(--brass)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.roundinfo{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.roundinfo b{color:var(--ink)}
+
+/* scoreboard */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.team{background:var(--stage-2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;transition:border-color .2s, transform .2s}
+.team .nm{font-weight:700;font-size:18px;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
+.team .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.team .rd{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:34px;font-variant-numeric:tabular-nums;grid-row:span 2;text-align:right}
+.team .tt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.team.on{border-color:var(--brass);transform:translateY(-2px);box-shadow:0 6px 20px rgba(225,179,76,.18)}
+.player{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+.stat{background:var(--stage-2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px;min-width:0}
+.stat .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .vl{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat.name{border-color:var(--brass)}
+.stat.name .vl{font-size:22px;font-family:var(--body);font-weight:700}
+.hearts{letter-spacing:4px;color:var(--bad)}
+.hearts .off{color:#3A505A}
+.team.on .nm::after{content:"Turn";margin-left:auto;background:var(--brass);color:#1A1405;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+
+/* stage */
+.stagegrid{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.stagegrid{grid-template-columns:1fr}}
+.wheelzone{display:grid;justify-items:center;gap:14px}
+.wheelbox{position:relative;width:min(100%,400px);aspect-ratio:1;max-width:100%}
+.wheelbox canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 8px #0B171E, 0 0 0 11px var(--brass), 0 18px 40px rgba(0,0,0,.45)}
+.pointer{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--brass);filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));z-index:2}
+.hub{position:absolute;inset:41%;border-radius:50%;background:var(--stage);border:4px solid var(--brass);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-stretch:130%;font-size:clamp(11px,2.4vw,15px);color:var(--brass);text-align:center;line-height:1}
+.spin{font-family:var(--display);font-weight:900;font-stretch:140%;font-size:24px;letter-spacing:.06em;text-transform:uppercase;background:var(--brass);color:#1A1405;border:0;border-radius:999px;padding:12px 40px;box-shadow:0 5px 0 #8A6A22}
+.spin:active{transform:translateY(3px);box-shadow:0 2px 0 #8A6A22}
+.spin:disabled{background:#4A5A60;color:#9AA8AD;box-shadow:0 5px 0 #2E3A3F;cursor:not-allowed}
+.landed{min-height:30px;font-family:var(--display);font-stretch:120%;font-weight:800;font-size:22px;color:var(--brass);text-align:center;font-variant-numeric:tabular-nums}
+
+/* board */
+.boardzone{display:grid;gap:14px;min-width:0}
+.topicrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.topic{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--stage-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--brass)}
+.board{background:#0B171E;border:3px solid var(--line);border-radius:12px;padding:18px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px 22px;min-height:150px}
+.word{display:flex;gap:5px}
+.tile{width:clamp(22px,3.6vw,44px);height:clamp(30px,4.8vw,58px);border-radius:4px;background:var(--tile-hidden);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-stretch:110%;font-size:clamp(16px,3vw,36px);color:var(--tile-ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tile.shown{background:var(--tile);animation:flip .45s ease both}
+.tile.lit{background:var(--brass)}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+.clue{background:var(--stage-2);border-radius:10px;padding:12px 16px;font-size:18px}
+.clue b{color:var(--brass);font-size:13px;letter-spacing:.1em;text-transform:uppercase;display:block}
+.status{min-height:52px;font-size:18px;font-weight:700;padding:12px 16px;border-radius:10px;background:var(--stage-2);border-left:6px solid var(--muted)}
+.status.good{border-left-color:var(--good)}
+.status.bad{border-left-color:var(--bad)}
+.status.ask{border-left-color:var(--brass)}
+
+.keys{display:grid;gap:8px}
+.keys .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.key{width:40px;height:44px;border-radius:6px;border:2px solid var(--line);background:var(--stage-2);color:var(--ink);font-family:var(--display);font-weight:800;font-size:20px}
+.key.vowel{border-color:#4B5F8A}
+.key:not(:disabled):hover{border-color:var(--brass)}
+.key:disabled{opacity:.35;cursor:not-allowed}
+.key.used{opacity:1;background:transparent;color:#56717B;text-decoration:line-through;border-style:dashed}
+.key.ready{border-color:var(--brass);background:#3A3220}
+@media (max-width:480px){.key{width:34px;height:40px;font-size:17px}}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--line);background:var(--stage-2);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:700}
+.btn:not(:disabled):hover{border-color:var(--brass)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.solveform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--stage-2);border-radius:10px;padding:12px}
+.solveform label{font-weight:700;width:100%}
+.solveform input{flex:1 1 220px;min-width:0;font:inherit;font-size:18px;text-transform:uppercase;padding:9px 12px;border-radius:8px;border:2px solid var(--line);background:#0B171E;color:var(--ink)}
+
+.reveal{background:var(--tile);color:var(--tile-ink);border-radius:12px;padding:18px 20px;display:grid;gap:8px}
+.reveal h2{font-size:clamp(22px,3.4vw,32px);font-stretch:115%}
+.reveal p{margin:0;max-width:70ch}
+.reveal .btn{justify-self:start;background:var(--stage);color:var(--ink);border-color:var(--stage)}
+
+.final{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px;background:var(--stage-2);border-radius:12px;border:2px solid var(--brass)}
+.final h2{font-size:clamp(28px,5vw,48px);font-stretch:130%;color:var(--brass);text-transform:uppercase}
+.final ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:18px;font-variant-numeric:tabular-nums}
+
+/* settings and rules */
+details.panel{background:var(--stage-2);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details.panel summary{cursor:pointer;font-weight:700;padding:12px 0}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:16px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.setgrid legend{font-weight:700;padding:0 4px}
+.setgrid input[type=text],.setgrid select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:#0B171E;color:var(--ink);width:100%}
+.setgrid label.ck{display:flex;gap:8px;align-items:center}
+.rules{margin:0 0 14px;padding-left:20px;display:grid;gap:4px;max-width:80ch}
+footer{color:var(--muted);font-size:13px}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fsbtn{border:2px solid var(--brass);background:transparent;color:var(--brass);border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px}
+.fsbtn:hover{background:var(--brass);color:#1A1405}
+/* Projector mode: bigger text for the back of the room, settings and footer hidden */
+body.proj details.panel, body.proj footer{display:none}
+body.proj .wrap{max-width:none;padding-block:12px 16px;gap:12px}
+body.proj .brand h1{font-size:44px}
+body.proj .roundinfo{font-size:24px}
+body.proj .team .nm{font-size:22px}
+body.proj .team .rd{font-size:42px}
+body.proj .team .tt{font-size:16px}
+body.proj .stagegrid{grid-template-columns:minmax(300px,40vh) minmax(0,1fr)}
+body.proj .wheelbox{width:min(100%,44vh)}
+body.proj .clue{font-size:24px}
+body.proj .status{font-size:24px}
+body.proj .tile{width:clamp(26px,3.2vw,56px);height:clamp(36px,4.4vw,74px);font-size:clamp(20px,2.8vw,46px)}
+body.proj .key{width:48px;height:52px;font-size:24px}
+body.proj .btn{font-size:18px;padding:11px 20px}
+body.proj .reveal p{font-size:22px}
+body.proj .reveal h2{font-size:38px}
+@media (prefers-reduced-motion:reduce){.tile.shown{animation:none}.team{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Spin the <span>Code</span></h1>
+      <p>KSG3613 Introduction to Ethics · The Ethics of Assessment</p>
+    </div>
+    <div class="topright">
+      <button class="fsbtn" id="fsBtn" type="button">Projector mode</button>
+      <div class="roundinfo" id="roundInfo" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <section class="scores" id="scores" aria-label="Group scores"></section>
+
+  <main class="stagegrid">
+    <section class="wheelzone" aria-label="Wheel">
+      <div class="wheelbox">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
+        <div class="hub" aria-hidden="true">SPIN<br>THE<br>CODE</div>
+      </div>
+      <button class="spin" id="spinBtn" type="button">Spin</button>
+      <div class="landed" id="landed" aria-live="polite"></div>
+    </section>
+
+    <section class="boardzone" aria-label="Puzzle">
+      <div class="topicrow"><span class="topic" id="topic"></span><span id="pzCount" style="color:var(--muted);font-size:14px"></span></div>
+      <div class="board" id="board" role="img" aria-label="Puzzle board"></div>
+      <div class="clue"><b>Clue</b><span id="clue"></span></div>
+      <div class="status ask" id="status" role="status" aria-live="polite"></div>
+
+      <div class="keys" id="keysWrap">
+        <span class="lab">Consonants: earn the spin value for each one</span>
+        <div class="row" id="consonants"></div>
+        <span class="lab">Vowels: cost 250 from this puzzle's score</span>
+        <div class="row" id="vowels"></div>
+      </div>
+
+      <div class="actions" id="actions">
+        <button class="btn" id="vowelBtn" type="button">Buy a vowel (250)</button>
+        <button class="btn primary" id="solveBtn" type="button">Solve the puzzle</button>
+        <button class="btn" id="passBtn" type="button">Pass to next group</button>
+        <button class="btn" id="skipBtn" type="button">Reveal and skip</button>
+      </div>
+
+      <form class="solveform" id="solveForm" hidden>
+        <label for="solveInput">Type the group's answer</label>
+        <input id="solveInput" type="text" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="submit">Check answer</button>
+        <button class="btn" type="button" id="solveCancel">Cancel</button>
+      </form>
+
+      <section class="reveal" id="reveal" hidden>
+        <h2 id="revealTitle"></h2>
+        <p id="revealText"></p>
+        <button class="btn" id="nextBtn" type="button">Next puzzle</button>
+      </section>
+
+      <section class="final" id="final" hidden>
+        <h2>Final scores</h2>
+        <ol id="finalList"></ol>
+        <button class="btn primary" id="againBtn" type="button">Play again</button>
+      </section>
+    </section>
+  </main>
+
+  <details class="panel" id="settings">
+    <summary>Game settings: groups, topics and length</summary>
+    <div class="setgrid">
+      <fieldset>
+        <legend>Groups</legend>
+        <label for="teamCount">Number of groups</label>
+        <select id="teamCount"><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
+        <input type="text" id="team0" value="Group 1" aria-label="Group 1 name">
+        <input type="text" id="team1" value="Group 2" aria-label="Group 2 name">
+        <input type="text" id="team2" value="Group 3" aria-label="Group 3 name">
+        <input type="text" id="team3" value="Group 4" aria-label="Group 4 name">
+        <input type="text" id="team4" value="Group 5" aria-label="Group 5 name">
+      </fieldset>
+      <fieldset id="topicSet">
+        <legend>Topics</legend>
+      </fieldset>
+      <fieldset>
+        <legend>Length</legend>
+        <label for="roundCount">Number of puzzles</label>
+        <select id="roundCount"><option>5</option><option>10</option><option>15</option><option selected>20</option></select>
+        <p id="setMsg" style="margin:0;color:var(--bad);min-height:1.5em" role="alert"></p>
+        <button class="btn primary" id="newGameBtn" type="button">Start a new game</button>
+      </fieldset>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>How to play</summary>
+    <ol class="rules">
+      <li>The group marked Turn spins the wheel. Groups take turns in order.</li>
+      <li>On a number, the group calls a consonant and earns that amount each time it appears. If the letter is not there, the turn passes to the next group.</li>
+      <li>After a correct letter, the group may spin again, buy a vowel for 250, or solve.</li>
+      <li>Bankrupt wipes the group's score for this puzzle. Lose a Turn passes the turn. A wrong answer also passes the turn.</li>
+      <li>The group that solves banks its puzzle score plus a 500 bonus. The other groups lose their puzzle scores.</li>
+      <li>Read the explanation aloud before the next puzzle. The next puzzle starts with the next group.</li>
+      <li>The lecturer can type letters on the keyboard and press the space bar to spin.</li>
+    </ol>
+  </details>
+
+  <footer>Terms and clues based on Welfel, E. R. (2016). Ethics in counseling and psychotherapy (6th ed.). Cengage Learning. Prepared by Dr. Priyalatha Govindasamy, Department of Psychology, Universiti Pendidikan Sultan Idris.</footer>
+</div>
+
+<script>
+(function(){
+const PUZZLES = [
+[
+"Diagnosis",
+"DIFFERENTIAL DIAGNOSIS",
+"Deciding which possible diagnosis best fits a person's symptoms.",
+"Professionals compare possible explanations, such as normal activity in a young child versus early signs of attention problems."
+],
+[
+"Diagnosis",
+"PRIMACY EFFECT",
+"Giving too much weight to information heard early in an interview.",
+"It is one of the thinking errors that can distort a diagnosis. Keep weighing all the evidence."
+],
+[
+"Diagnosis",
+"GOLDWATER RULE",
+"Do not diagnose someone you have never examined, such as a politician.",
+"It began in 1964, when professionals judged a presidential candidate's mental health from a distance."
+],
+[
+"Diagnosis",
+"CASUAL DIAGNOSIS",
+"Labelling people outside a professional relationship.",
+"Calling a classmate or colleague a name from the diagnostic manual damages trust in the profession."
+],
+[
+"Diagnosis",
+"SELF FULFILLING PROPHECY",
+"When a wrong label changes behaviour until it comes true.",
+"A boy wrongly told he has an attention deficit may stop trying to concentrate."
+],
+[
+"Diagnosis",
+"CHANGING A DIAGNOSIS FOR PAYMENT",
+"Admitted by 40 percent of psychologists in one study.",
+"Altering a diagnosis to meet insurance rules is unethical and probably fraud."
+],
+[
+"Testing",
+"TEST SECURITY",
+"Why tests must never be sent home with a client.",
+"At home you cannot know who answered or under what conditions, so results become useless."
+],
+[
+"Testing",
+"COPYRIGHT",
+"The reason you cannot photocopy test items or build your own test from them.",
+"Test developers own their tests. Copying items is unethical and illegal."
+],
+[
+"Testing",
+"TEST DEVELOPER",
+"The person or organisation that constructs and publishes a test.",
+"Developers must provide evidence of validity and reliability and sell only to qualified users."
+],
+[
+"Testing",
+"STANDARDISED CONDITIONS",
+"Giving a test the same way as when its norms were set.",
+"Results can only be compared with the norms if the test is given under the same conditions."
+],
+[
+"Test users",
+"HAZARD OF A SINGLE SCORE",
+"Anastasi's warning against basing a decision on one result.",
+"Always use multiple criteria: interviews, records, observation and other information."
+],
+[
+"Test users",
+"MULTIPLE CRITERIA",
+"What every decision about a client's future should rest on.",
+"Tests can be wrong. Combine them with other sources of evidence."
+],
+[
+"Test users",
+"RELEVANCE",
+"Test only for the client's needs, never for its own sake.",
+"Testing is stressful and invades privacy, so it must serve a clear purpose."
+],
+[
+"Test users",
+"HAZARD OF ILLUSORY PRECISION",
+"Why polished computer reports can mislead.",
+"Computer interpretations should only ever be a second opinion alongside professional judgement."
+],
+[
+"Test users",
+"OUTDATED TEST RESULTS",
+"Scores that no longer describe the person, such as old mood scores.",
+"The ACA Code prohibits using obsolete results. Mood changes quickly; traits last longer."
+],
+[
+"Client rights",
+"INFORMED CONSENT",
+"Explaining the purpose, uses and recipients of a test before it is given.",
+"Clients also need to know they can refuse or withdraw at any time."
+],
+[
+"Client rights",
+"FEEDBACK ON RESULTS",
+"A client's right after testing, unless waived beforehand.",
+"Explain results in plain language, as possibilities rather than absolute truths."
+],
+[
+"Client rights",
+"TEST DATA NOT TEST ITEMS",
+"What clients may receive under APA Standard 9.07.",
+"Give a summary or answers with the questions blacked out, so copyright is protected."
+],
+[
+"Diversity",
+"NO CULTURE FREE TEST",
+"Why results must be read in light of the client's background.",
+"Check norms, language and content before trusting any score."
+],
+[
+"Diversity",
+"CONTENT BIAS",
+"When test items are more familiar to some groups than others.",
+"Items about skiing or baseball may be unfamiliar to most Malaysian students."
+]
+];
+const TOPICS = [...new Set(PUZZLES.map(p => p[0]))];
+const VOWELS = "AEIOU", CONS = "BCDFGHJKLMNPQRSTVWXYZ";
+const SEGS = [500,"BANKRUPT",300,700,450,600,350,800,"LOSE A TURN",550,400,900,500,650,300,1000];
+const VOWEL_COST = 250, SOLVE_BONUS = 500;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-GB");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let S = null, spinning = false;
+const GROUP_COLOURS = ["--teal", "--coral", "--amber", "--violet", "--sky"];
+
+/* ---------- settings ---------- */
+TOPICS.forEach((t, i) => {
+  const l = document.createElement("label"); l.className = "ck";
+  l.innerHTML = '<input type="checkbox" id="topic' + i + '" checked> ' + t;
+  $("topicSet").appendChild(l);
+});
+function showTeamInputs(){ const n = +$("teamCount").value; for (let i = 0; i < 5; i++) $("team" + i).hidden = i >= n; }
+$("teamCount").addEventListener("change", showTeamInputs);
+showTeamInputs();
+function readSettings(){
+  const n = +$("teamCount").value;
+  const teams = []; for (let i = 0; i < n; i++) teams.push(($("team" + i).value || "Group " + (i + 1)).trim().slice(0, 30));
+  const topics = TOPICS.filter((t, i) => $("topic" + i).checked);
+  return { teams, topics, rounds: +$("roundCount").value };
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newGame(cfg){
+  const pool = PUZZLES.map((p, i) => i).filter(i => cfg.topics.includes(PUZZLES[i][0]));
+  S = { teams: cfg.teams.map(n => ({ name: n, round: 0, total: 0, solved: 0 })), cur: 0, starter: 0, deck: shuffle(pool).slice(0, Math.min(cfg.rounds, pool.length)),
+        roundNo: 0, puzzle: null, guessed: [], spin: null, phase: "spin", msg: "", tone: "ask", rot: S ? S.rot : 0, landed: "" };
+  startPuzzle();
+}
+$("newGameBtn").addEventListener("click", () => {
+  const cfg = readSettings();
+  if (!cfg.topics.length) { $("setMsg").textContent = "Choose at least one topic."; return; }
+  $("setMsg").textContent = "";
+  newGame(cfg); $("settings").open = false; $("spinBtn").focus();
+});
+$("againBtn").addEventListener("click", () => { const c = readSettings(); if (!c.topics.length) c.topics = TOPICS; newGame(c); $("spinBtn").focus(); });
+
+/* ---------- puzzle flow ---------- */
+function startPuzzle(){
+  S.puzzle = S.deck[S.roundNo]; S.guessed = []; S.spin = null; S.landed = "";
+  S.teams.forEach(t => t.round = 0);
+  S.cur = S.starter;
+  S.phase = "spin"; say(S.teams[S.cur].name + ", spin the wheel.", "ask");
+  render();
+}
+function answer(){ return PUZZLES[S.puzzle][1]; }
+function letters(){ return answer().replace(/[^A-Z]/g, ""); }
+function count(L){ return letters().split("").filter(c => c === L).length; }
+function consLeft(){ return [...new Set(letters())].some(c => CONS.includes(c) && !S.guessed.includes(c)); }
+function vowelsLeft(){ return [...VOWELS].some(v => !S.guessed.includes(v)); }
+function say(m, tone){ S.msg = m; S.tone = tone || "ask"; }
+function nextTeam(m){
+  S.cur = (S.cur + 1) % S.teams.length; S.spin = null; S.phase = "spin";
+  say(m + " Over to " + S.teams[S.cur].name + ".", "bad");
+}
+
+function pickLetter(L){
+  if (S.guessed.includes(L)) return;
+  const team = S.teams[S.cur], isC = CONS.includes(L);
+  if (!((S.phase === "letter" && isC) || (S.phase === "vowel" && !isC))) return;
+  S.guessed.push(L); const n = count(L);
+  if (n) {
+    let m = L + " appears " + n + (n === 1 ? " time." : " times.");
+    if (isC) { const won = n * S.spin; team.round += won; m += " " + team.name + " earns " + fmt(won) + "."; }
+    S.phase = "spin"; S.spin = null; say(m + " Spin again, buy a vowel or solve.", "good"); flash(L);
+  } else { S.landed = ""; nextTeam("No " + L + " in this puzzle."); }
+  render();
+}
+let lit = null;
+function flash(L){ lit = L; setTimeout(() => { lit = null; renderBoard(); }, 1400); }
+
+$("vowelBtn").addEventListener("click", () => {
+  const t = S.teams[S.cur];
+  if (S.phase !== "spin" || t.round < VOWEL_COST || !vowelsLeft()) return;
+  t.round -= VOWEL_COST; S.phase = "vowel"; say(t.name + " bought a vowel. Choose A, E, I, O or U.", "ask"); render();
+});
+$("passBtn").addEventListener("click", () => { if (S.phase === "solved" || S.phase === "over" || spinning) return; S.landed = ""; nextTeam(S.teams[S.cur].name + " passes."); render(); });
+$("skipBtn").addEventListener("click", () => {
+  if (S.phase === "solved" || S.phase === "over" || spinning) return;
+  if (!$("skipBtn").dataset.sure) { $("skipBtn").dataset.sure = "1"; $("skipBtn").textContent = "Click again to reveal"; setTimeout(() => { delete $("skipBtn").dataset.sure; $("skipBtn").textContent = "Reveal and skip"; }, 3000); return; }
+  delete $("skipBtn").dataset.sure; $("skipBtn").textContent = "Reveal and skip";
+  finishPuzzle(null);
+});
+$("solveBtn").addEventListener("click", () => {
+  if (S.phase !== "spin" || spinning) return;
+  $("solveForm").hidden = false; $("solveInput").value = ""; $("solveInput").focus();
+});
+$("solveCancel").addEventListener("click", () => { $("solveForm").hidden = true; $("solveBtn").focus(); });
+$("solveForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const guess = $("solveInput").value.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!guess) return;
+  $("solveForm").hidden = true;
+  if (guess === letters()) finishPuzzle(S.cur);
+  else { S.landed = ""; nextTeam("Not quite. That is not the answer."); render(); }
+});
+function finishPuzzle(winner){
+  [...new Set(letters())].forEach(c => { if (!S.guessed.includes(c)) S.guessed.push(c); });
+  const p = PUZZLES[S.puzzle];
+  if (winner === null) { $("revealTitle").textContent = "The answer: " + p[1]; say("Puzzle revealed. No points this time.", "bad"); }
+  else { const t = S.teams[winner]; const won = t.round + SOLVE_BONUS; t.total += won; t.solved++;
+    $("revealTitle").textContent = t.name + " solves it and banks " + fmt(won) + "!"; say("Solved: " + p[1] + ".", "good"); }
+  S.teams.forEach(t => t.round = 0); S.spin = null; S.landed = "";
+  $("revealText").textContent = p[3];
+  S.phase = "solved";
+  $("nextBtn").textContent = S.roundNo + 1 >= S.deck.length ? "See final scores" : "Next puzzle";
+  render(); $("nextBtn").focus();
+}
+$("nextBtn").addEventListener("click", () => {
+  S.roundNo++;
+  if (S.roundNo >= S.deck.length) { S.phase = "over"; say("Game over.", "good"); render(); $("againBtn").focus(); return; }
+  S.starter = (S.starter + 1) % S.teams.length; startPuzzle();
+});
+
+/* ---------- wheel ---------- */
+const cv = $("wheel"), ctx = cv.getContext("2d");
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawWheel(){
+  const W = cv.width, R = W / 2, seg = Math.PI * 2 / SEGS.length;
+  const fills = [cssVar("--teal"), cssVar("--coral"), cssVar("--amber"), cssVar("--violet")];
+  ctx.clearRect(0, 0, W, W);
+  SEGS.forEach((v, i) => {
+    const a0 = -Math.PI / 2 + i * seg, a1 = a0 + seg;
+    ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = v === "BANKRUPT" ? "#0B0F12" : v === "LOSE A TURN" ? "#F3EEDF" : fills[i % 4];
+    ctx.fill(); ctx.strokeStyle = "#0B171E"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + seg / 2);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const special = typeof v === "string";
+    ctx.fillStyle = v === "LOSE A TURN" ? "#132028" : "#FFFFFF";
+    ctx.font = (special ? "800 34px " : "900 52px ") + 'Anybody, "Arial Narrow", Impact, sans-serif';
+    ctx.fillText(special ? v : String(v), R - 26, 0);
+    ctx.restore();
+  });
+}
+function segAt(rot){ const seg = 360 / SEGS.length; const pos = ((360 - (rot % 360)) % 360 + 360) % 360; return Math.floor(pos / seg) % SEGS.length; }
+function setRot(r, ms){ cv.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.12,.62,.08,1)" : "none"; cv.style.transform = "rotate(" + r + "deg)"; }
+
+function spin(){
+  if (spinning || !S || S.phase !== "spin" || !consLeft()) return;
+  spinning = true; $("solveForm").hidden = true;
+  const seg = 360 / SEGS.length, idx = Math.floor(Math.random() * SEGS.length);
+  const pos = idx * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.7;
+  const cur = S.rot % 360, want = (360 - pos + 360) % 360;
+  const delta = 360 * (reduced ? 1 : 5) + ((want - cur + 360) % 360);
+  S.rot += delta; const ms = reduced ? 400 : 4200;
+  S.landed = ""; say(S.teams[S.cur].name + " is spinning…", "ask"); render();
+  setRot(S.rot, ms);
+  setTimeout(() => { spinning = false; landed(SEGS[segAt(S.rot)]); }, ms + 60);
+}
+function landed(v){
+  const t = S.teams[S.cur];
+  if (v === "BANKRUPT") { S.landed = "Bankrupt"; t.round = 0; nextTeam("Bankrupt! " + t.name + " loses this puzzle's score."); }
+  else if (v === "LOSE A TURN") { S.landed = "Lose a Turn"; nextTeam(t.name + " loses a turn."); }
+  else { S.spin = v; S.landed = fmt(v); S.phase = "letter"; say(fmt(v) + " per letter. " + t.name + ", call a consonant.", "ask"); }
+  render();
+}
+$("spinBtn").addEventListener("click", spin);
+document.addEventListener("keydown", e => {
+  if (!S || e.target.closest("input,select,textarea,summary") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " " && document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement !== $("spinBtn")) return;
+  const k = e.key.toUpperCase();
+  if (e.key === " " && S.phase === "spin") { e.preventDefault(); spin(); }
+  else if (/^[A-Z]$/.test(k)) pickLetter(k);
+});
+
+/* ---------- render ---------- */
+function renderBoard(){
+  const b = $("board"); b.innerHTML = "";
+  if (S.puzzle == null) return;
+  answer().split(" ").forEach(w => {
+    const wd = document.createElement("div"); wd.className = "word";
+    [...w].forEach(c => {
+      const t = document.createElement("div"); const shown = S.guessed.includes(c);
+      t.className = "tile" + (shown ? " shown" : "") + (shown && c === lit ? " lit" : "");
+      t.textContent = shown ? c : ""; wd.appendChild(t);
+    });
+    b.appendChild(wd);
+  });
+  const hidden = letters().split("").filter(c => !S.guessed.includes(c)).length;
+  b.setAttribute("aria-label", "Puzzle board: " + answer().split(" ").map(w => [...w].map(c => S.guessed.includes(c) ? c : "blank").join(" ")).join(", space, ") + ". " + hidden + " letters hidden.");
+}
+function renderKeys(){
+  const mk = (box, set, isV) => {
+    box.innerHTML = "";
+    [...set].forEach(L => {
+      const k = document.createElement("button"); k.type = "button"; k.className = "key" + (isV ? " vowel" : ""); k.textContent = L;
+      const used = S.guessed.includes(L);
+      const live = !used && !spinning && (isV ? S.phase === "vowel" : S.phase === "letter");
+      if (used) k.classList.add("used"); if (live) k.classList.add("ready");
+      k.disabled = !live; k.setAttribute("aria-label", L + (used ? ", already called" : ""));
+      k.addEventListener("click", () => pickLetter(L)); box.appendChild(k);
+    });
+  };
+  mk($("consonants"), CONS, false); mk($("vowels"), VOWELS, true);
+}
+function render(){
+  const p = PUZZLES[S.puzzle] || ["", "", "", ""];
+  const over = S.phase === "over", solved = S.phase === "solved";
+  $("roundInfo").innerHTML = over ? "<b>Game over</b>" : "Puzzle <b>" + (S.roundNo + 1) + "</b> of <b>" + S.deck.length + "</b>";
+  const sc = $("scores"); sc.innerHTML = "";
+  S.teams.forEach((t, i) => {
+    const d = document.createElement("div"); d.className = "team" + (i === S.cur && !over && !solved ? " on" : "");
+    d.innerHTML = '<span class="nm"><span class="dot" style="background:var(' + GROUP_COLOURS[i] + ')"></span><span class="tn"></span></span><span class="rd">' + fmt(t.round) + '</span><span class="tt">Banked ' + fmt(t.total) + ' · solved ' + t.solved + '</span>';
+    d.querySelector(".tn").textContent = t.name;
+    d.setAttribute("aria-label", t.name + ": " + fmt(t.round) + " this puzzle, " + fmt(t.total) + " banked" + (i === S.cur ? ", current turn" : ""));
+    sc.appendChild(d);
+  });
+  $("topic").textContent = p[0]; $("clue").textContent = p[2];
+  $("pzCount").textContent = over ? "" : letters().length + " letters";
+  const st = $("status"); st.textContent = S.msg; st.className = "status " + S.tone;
+  $("landed").textContent = S.landed;
+  renderBoard(); renderKeys();
+  const t = S.teams[S.cur], live = S.phase === "spin" && !spinning;
+  $("spinBtn").disabled = !live || !consLeft();
+  $("spinBtn").textContent = live && !consLeft() ? "No consonants left" : "Spin";
+  $("vowelBtn").disabled = !live || t.round < VOWEL_COST || !vowelsLeft();
+  $("solveBtn").disabled = !live;
+  $("passBtn").disabled = spinning || solved || over;
+  $("skipBtn").disabled = spinning || solved || over;
+  $("keysWrap").hidden = over; $("actions").hidden = solved || over;
+  $("reveal").hidden = !solved; $("final").hidden = !over;
+  if (over) {
+    const ranked = S.teams.slice().sort((a, b) => b.total - a.total);
+    $("finalList").innerHTML = "";
+    ranked.forEach((r, i) => { const li = document.createElement("li"); li.textContent = (i === 0 ? "🏆 " : (i + 1) + ". ") + r.name + ": " + fmt(r.total) + " (" + r.solved + " solved)"; $("finalList").appendChild(li); });
+  }
+  if (live && !consLeft() && S.msg.indexOf("No consonants") < 0) { S.msg += " All consonants are showing. Buy a vowel or solve."; st.textContent = S.msg; }
+}
+
+/* ---------- projector mode ---------- */
+function setProj(on){
+  document.body.classList.toggle("proj", on);
+  $("fsBtn").textContent = on ? "Exit projector mode" : "Projector mode";
+  setTimeout(drawWheel, 50);
+}
+$("fsBtn").addEventListener("click", () => {
+  const on = !document.body.classList.contains("proj");
+  setProj(on);
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("proj")) setProj(false); });
+
+/* ---------- start ---------- */
+function start(data){
+  drawWheel();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+  if (data && data.S && data.S.teams) { S = data.S; setRot(S.rot, 0); render(); }
+  else newGame(readSettings());
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>

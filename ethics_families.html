@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ethics Families</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a simple card table for the projector. Groups across the top, the deck on the left, the drawn card on the right. */
+:root{
+  --stage:#10202A; --stage-2:#172E3A; --line:#2A4654;
+  --ink:#F3EEDF; --muted:#A9BCC2;
+  --card:#FBF5E6; --card-ink:#18262D;
+  --brass:#E1B34C; --good:#62C79B; --bad:#F08A75;
+  --f0:#2F9D92; --f1:#E06A50; --f2:#D99A2B; --f3:#8C7BC4; --f4:#4F9BD0; --f5:#C0577F; --f6:#6E9E3C; --f7:#B07A4F;
+  --display:"Anybody", "Arial Narrow", Impact, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Calibri, Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;background-image:radial-gradient(120% 70% at 30% 0%, #1D3B48 0%, transparent 60%)}
+.wrap{overflow-x:clip;max-width:1320px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:16px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--display);line-height:1.05;text-wrap:balance}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.brand h1{font-size:clamp(34px,5.5vw,56px);font-weight:900;font-stretch:130%;text-transform:uppercase}
+.brand h1 span{color:var(--brass)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fsbtn{border:2px solid var(--brass);background:transparent;color:var(--brass);border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px}
+.fsbtn:hover{background:var(--brass);color:#1A1405}
+.left{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.left b{color:var(--ink)}
+
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grp{background:var(--stage-2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;min-width:0}
+.grp.on{border-color:var(--brass);box-shadow:0 6px 20px rgba(225,179,76,.18)}
+.grp .hd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;min-width:0}
+.grp .nm{overflow-wrap:anywhere;min-width:0}
+.grp .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.grp .badge{margin-left:auto;background:var(--brass);color:#1A1405;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px;flex:none}
+.grp .pts{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:32px;font-variant-numeric:tabular-nums;line-height:1}
+.grp .pts small{font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;opacity:.85}
+.chip.full{opacity:1;box-shadow:0 0 0 2px var(--brass)}
+
+.table{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:18px;align-items:start}
+@media (max-width:820px){.table{grid-template-columns:1fr}}
+.deck{background:var(--stage-2);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;justify-items:center;gap:14px;text-align:center}
+.pile{position:relative;width:150px;height:210px}
+.pile span{position:absolute;inset:0;border-radius:12px;background:repeating-linear-gradient(45deg,#2A4A58 0 10px,#24414E 10px 20px);border:2px solid #3D6372;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pile span:nth-child(2){transform:translate(5px,-5px)}.pile span:nth-child(3){transform:translate(10px,-10px);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:22px;color:var(--brass)}
+.deck p{margin:0;color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:12px 26px;font-weight:700;font-size:19px;background:var(--brass);color:#1A1405}
+.btn:disabled{background:#4A5A60;color:#9AA8AD;cursor:not-allowed}
+
+.stagecard{min-height:320px;display:grid;align-content:start;gap:12px}
+.big{background:var(--card);color:var(--card-ink);border-radius:14px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.3);animation:flip .45s ease both}
+@keyframes flip{from{transform:rotateY(80deg);opacity:0}to{transform:none;opacity:1}}
+.big .fam{color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.big .in{padding:16px 18px;display:grid;gap:10px}
+.big .ti{font-family:var(--display);font-weight:800;font-stretch:110%;font-size:30px}
+.big .st{font-size:21px;font-weight:700}
+.big .tf{display:flex;gap:10px;flex-wrap:wrap}
+.tfb{flex:1 1 140px;border:3px solid #18262D;border-radius:10px;padding:12px;font-size:22px;font-weight:800;font-family:var(--display);font-stretch:120%;background:#fff;color:#18262D}
+.tfb:hover:not(:disabled){background:#FFF2CC}
+.tfb.right{background:#D6F2E3;border-color:#2F7F4F}
+.tfb.wrong{background:#FBE0D9;border-color:#B5452E}
+.tfb:disabled{cursor:default}
+.fb{border-radius:10px;padding:12px 14px;font-size:17px}
+.fb.good{background:#D6F2E3}.fb.bad{background:#FBE0D9}
+.fb b{display:block;font-size:19px;margin-bottom:2px}
+.hint{background:var(--stage-2);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:18px}
+.status{font-size:20px;font-weight:700;padding:12px 14px;border-radius:10px;background:var(--stage-2);border-left:6px solid var(--brass)}
+
+.final{text-align:center;display:grid;gap:10px;justify-items:center;padding:18px;background:var(--stage-2);border-radius:12px;border:2px solid var(--brass)}
+.final h2{font-size:clamp(28px,5vw,46px);font-stretch:130%;color:var(--brass);text-transform:uppercase}
+.final ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:20px;font-variant-numeric:tabular-nums}
+
+details.box{background:var(--stage-2);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details.box summary{cursor:pointer;font-weight:700;padding:12px 0}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:16px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.setgrid legend{font-weight:700;padding:0 4px}
+.setgrid input,.setgrid select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:#0B171E;color:var(--ink);width:100%}
+.rules{margin:0 0 14px;padding-left:20px;display:grid;gap:4px;max-width:85ch}
+footer{color:var(--muted);font-size:13px}
+body.proj details.box, body.proj footer{display:none}
+body.proj .wrap{max-width:none;padding-block:12px 16px;gap:12px}
+body.proj .big .st{font-size:26px}
+body.proj .big .ti{font-size:36px}
+body.proj .status{font-size:24px}
+@media (prefers-reduced-motion:reduce){.big{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Ethics <span>Families</span></h1>
+      <p>KSG3613 Introduction to Ethics · Groups, couples and families</p>
+    </div>
+    <div class="topright">
+      <button class="fsbtn" id="fsBtn" type="button">Projector mode</button>
+      <div class="left" id="left" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <section class="groups" id="groups" aria-label="Groups"></section>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <main class="table" id="table">
+    <section class="deck" aria-label="Deck">
+      <div class="pile" aria-hidden="true"><span></span><span></span><span>?</span></div>
+      <p id="deckCount"></p>
+      <button class="btn" id="drawBtn" type="button">Draw a card</button>
+    </section>
+    <section class="stagecard" id="stage" aria-label="Drawn card"></section>
+  </main>
+
+  <section class="final" id="final" hidden>
+    <h2>Final scores</h2>
+    <p style="margin:0;color:var(--muted)">Each family is won by the group with the most of its cards: 2 bonus points each.</p>
+    <ol id="finalList"></ol>
+    <button class="btn" id="againBtn" type="button">Play again</button>
+  </section>
+
+  <details class="box" id="settings">
+    <summary>Game settings: groups and length</summary>
+    <div class="setgrid">
+      <fieldset>
+        <legend>Groups</legend>
+        <label for="teamCount">Number of groups</label>
+        <select id="teamCount"><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
+        <input type="text" id="team0" value="Group 1" aria-label="Group 1 name">
+        <input type="text" id="team1" value="Group 2" aria-label="Group 2 name">
+        <input type="text" id="team2" value="Group 3" aria-label="Group 3 name">
+        <input type="text" id="team3" value="Group 4" aria-label="Group 4 name">
+        <input type="text" id="team4" value="Group 5" aria-label="Group 5 name">
+      </fieldset>
+      <fieldset>
+        <legend>Length</legend>
+        <label for="famCount">Families in play</label>
+        <select id="famCount"><option value="4">4 families (16 cards, about 15 minutes)</option><option value="6">6 families (24 cards, about 20 minutes)</option><option value="8" selected>All 8 families (32 cards, about 30 minutes)</option></select>
+        <button class="btn" id="newGameBtn" type="button">Start a new game</button>
+      </fieldset>
+    </div>
+  </details>
+
+  <details class="box">
+    <summary>How to play</summary>
+    <ol class="rules">
+      <li>The group marked Turn clicks <b>Draw a card</b>.</li>
+      <li>Read the statement on the card aloud. The group answers <b>True</b> or <b>False</b>.</li>
+      <li>Correct: the group keeps the card and scores 1 point. Wrong: the card goes back into the deck.</li>
+      <li>Try to collect cards from the same family. At the end, the group with the most cards in each family wins that family and 2 bonus points. A tie means both groups get the bonus.</li>
+      <li>The game ends when the deck is empty. The group with the most points wins.</li>
+    </ol>
+  </details>
+
+  <footer>Based on Welfel, E. R. (2016). Ethics in counseling and psychotherapy (6th ed.), Chapter 9. Prepared by Dr. Priyalatha Govindasamy, Department of Psychology, Universiti Pendidikan Sultan Idris.</footer>
+</div>
+
+<script>
+{
+const FAMILIES = [
+ ["Group Competence", [
+  ["Group Theory","A group leader needs knowledge of group theory, process and research.",true,"Competent group work starts with knowing group theory, process and research."],
+  ["Supervised Practice","Reading about groups is enough; supervised practice is optional.",false,"Leaders also need supervised experience in leading groups."],
+  ["No Blanket Competence","A counsellor competent to lead one type of group can lead every type.",false,"Each type of group needs its own preparation. There is no blanket competence."],
+  ["Keep Learning","Group leaders must keep their skills up to date.",true,"Continuing education keeps competence from fading."]]],
+ ["Group Consent", [
+  ["Screening","Leaders should check that each person suits the group.",true,"ACA A.9.a asks leaders to screen members before the group starts."],
+  ["Explain the Risks","Leaders should not mention risks, so members are not scared away.",false,"Members must be told about risks such as scapegoating and pressure to disclose."],
+  ["Commitment","Members should know why regular attendance matters.",true,"The whole group depends on members attending and taking part."],
+  ["Freedom to Leave","A leader may force a member to stay until the group ends.",false,"Members may always leave. Leaders can encourage, but never pressure."]]],
+ ["Group Confidentiality", [
+  ["Leader's Duty","The group leader must keep what members share confidential.",true,"The leader's duty of confidentiality is the same as in individual counselling."],
+  ["Members Not Bound","The leader can guarantee every member will keep secrets.",false,"The leader cannot control other members, so members must be told this."],
+  ["Regular Reminders","Leaders should remind members about confidentiality often.",true,"Remind the group regularly, especially after intense sessions."],
+  ["Privilege May Not Apply","Everything said in a group is always protected from the courts.",false,"Words said in front of others may not be protected in court."]]],
+ ["Young Members", [
+  ["Parental Consent","For groups with children, parents usually need to give consent.",true,"Parents usually consent and may ask what their own child says."],
+  ["Peer Pressure","Young members may need help to resist friends asking about the group.",true,"Teach young members how to keep group matters private."],
+  ["Closed System","Confidentiality is easier in schools because everyone knows each other.",false,"It is harder: members meet daily and others notice who attends."],
+  ["Careful Group Mix","A group of only aggressive students can increase aggression.",true,"Members may learn new ways to act out from each other."]]],
+ ["Hard to Reach Members", [
+  ["Involuntary Members","People ordered to join a group should be allowed to voice their frustration.",true,"Hearing their feelings early can reduce resistance."],
+  ["Honest Reporting","Involuntary members do not need to know what will be reported.",false,"They must be told what will be reported and what it may mean."],
+  ["Reluctant Family Member","If one family member will not attend, the counsellor must refuse to see the family.",false,"The counsellor can work with those who attend and keep inviting the reluctant member."],
+  ["Invite, Do Not Force","Counsellors should invite reluctant members without pressuring them.",true,"Inform and encourage, but respect the person's choice."]]],
+ ["Family Secrets", [
+  ["Secrets Policy","Counsellors should explain how secrets are handled at the first session.",true,"A clear secrets policy from the start avoids being trapped later."],
+  ["Individual Disclosures","What one partner shares in a private session is usually kept confidential.",true,"Individual disclosures are usually confidential unless the person agrees to share."],
+  ["No Duty to Hear","A couples counsellor must always agree to hear a secret.",false,"The counsellor may decline to hear a secret in the first place."],
+  ["Concurrent Sessions","Seeing a client alone and as a couple at the same time has no risks.",false,"It risks confidentiality, rivalry and the look of taking sides."]]],
+ ["Counsellor Values", [
+  ["No Value Free Help","Counselling can be completely free of the counsellor's values.",false,"No helping process is value free, so counsellors must know their own values."],
+  ["Gender Bias","Counsellors should avoid assuming family roles based on gender.",true,"Research shows gender bias in counsellors' judgements, so watch for it."],
+  ["Non Discrimination","Counsellors may refuse clients they personally disagree with.",false,"The codes prohibit discrimination. Every client is served fairly."],
+  ["Refer if Needed","If personal beliefs stop a counsellor being objective, they should refer.",true,"Referral to a competent colleague protects the client."]]],
+ ["Safety and the Law", [
+  ["Partner Violence","Counsellors should check for violence when screening couples.",true,"Violence is common and often not disclosed, so ask during screening."],
+  ["Individual Sessions First","Joint sessions are always safest when there is violence.",false,"Individual sessions are often safer while violence continues."],
+  ["Fact Witness","A treating counsellor can give an objective custody evaluation.",false,"A treating counsellor is only a fact witness, not an objective evaluator."],
+  ["No Mixed Roles","Counsellors should not combine counselling with custody evaluation.",true,"The codes prohibit mixing counselling and evaluation roles."]]]
+];
+const COL = i => "var(--f" + i + ")";
+const GCOL = ["#2F9D92","#E06A50","#D99A2B","#8C7BC4","#4F9BD0"];
+const $ = id => document.getElementById(id);
+let S = null;
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function showTeamInputs(){ const n = +$("teamCount").value; for (let i = 0; i < 5; i++) $("team" + i).hidden = i >= n; }
+$("teamCount").addEventListener("change", showTeamInputs); showTeamInputs();
+
+function newGame(){
+  const n = +$("teamCount").value, nf = +$("famCount").value;
+  const fams = shuffle(FAMILIES.map((f, i) => i)).slice(0, nf).sort((a, b) => a - b);
+  const deck = [];
+  fams.forEach(f => FAMILIES[f][1].forEach((c, k) => deck.push([f, k])));
+  S = { teams: Array.from({length: n}, (_, i) => ({ name: (($("team" + i).value || "Group " + (i + 1)).trim().slice(0, 30)), cards: [], full: [] })),
+        fams, deck: shuffle(deck), cur: 0, card: null, answered: null, msg: "" };
+  S.msg = S.teams[0].name + ", draw a card.";
+  render();
+}
+function draw(){
+  if (S.card || !S.deck.length) return;
+  S.card = S.deck.pop(); S.answered = null;
+  S.msg = S.teams[S.cur].name + ": is this statement true or false?";
+  render();
+}
+function answer(v){
+  if (!S.card || S.answered) return;
+  const [f, k] = S.card, c = FAMILIES[f][1][k], t = S.teams[S.cur];
+  const ok = v === c[2];
+  S.answered = { v, ok, bonus: false };
+  if (ok) {
+    t.cards.push(S.card);
+    S.msg = "Correct! " + t.name + " keeps the card and scores 1 point.";
+  } else {
+    S.deck.splice(Math.floor(Math.random() * (S.deck.length + 1)), 0, S.card);
+    S.msg = "Not quite. The card goes back into the deck.";
+  }
+  render();
+}
+function next(){
+  S.card = null; S.answered = null;
+  if (!S.deck.length) { S.msg = "The deck is empty. Game over!"; render(); $("againBtn").focus(); return; }
+  S.cur = (S.cur + 1) % S.teams.length;
+  S.msg = S.teams[S.cur].name + ", draw a card.";
+  render(); $("drawBtn").focus();
+}
+function famWinners(f){ const c = S.teams.map(t => t.cards.filter(x => x[0] === f).length), m = Math.max(...c); return m ? c.map((n, i) => n === m ? i : -1).filter(i => i >= 0) : []; }
+function famsWon(i){ return S.fams.filter(f => famWinners(f).includes(i)); }
+const gameOver = () => S && !S.deck.length && !S.card;
+const points = t => t.cards.length + (gameOver() ? famsWon(S.teams.indexOf(t)).length * 2 : 0);
+const esc = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+
+function render(){
+  const over = !S.deck.length && !S.card;
+  $("left").innerHTML = over ? "<b>Game over</b>" : "Cards left: <b>" + S.deck.length + "</b>";
+  $("status").textContent = S.msg;
+  $("groups").innerHTML = S.teams.map((t, i) => {
+    const chips = S.fams.map(f => { const n = t.cards.filter(x => x[0] === f).length; return n ? '<span class="chip' + (famWinners(f).includes(i) ? " full" : "") + '" style="background:' + COL(f) + '">' + esc(FAMILIES[f][0]) + " " + n + "/4</span>" : ""; }).join("");
+    return '<div class="grp' + (i === S.cur && !over ? " on" : "") + '"><div class="hd"><span class="dot" style="background:' + GCOL[i] + '"></span><span class="nm">' + esc(t.name) + '</span>' + (i === S.cur && !over ? '<span class="badge">Turn</span>' : "") + '</div>' +
+      '<div class="pts">' + points(t) + '<small>points</small></div><div class="chips">' + chips + '</div></div>';
+  }).join("");
+  $("table").hidden = over; $("final").hidden = !over;
+  $("deckCount").textContent = S.deck.length + (S.deck.length === 1 ? " card left" : " cards left");
+  $("drawBtn").disabled = !!S.card || !S.deck.length;
+  const st = $("stage");
+  if (!S.card) { st.innerHTML = '<div class="hint">' + esc(S.teams[S.cur].name) + ', click <b>Draw a card</b> to begin your turn.</div>'; }
+  else {
+    const [f, k] = S.card, c = FAMILIES[f][1][k], a = S.answered;
+    const btn = v => { let cls = "tfb"; if (a) { if (v === c[2]) cls += " right"; else if (v === a.v) cls += " wrong"; } return '<button type="button" class="' + cls + '" data-v="' + v + '"' + (a ? " disabled" : "") + '>' + (v ? "True" : "False") + "</button>"; };
+    st.innerHTML = '<article class="big" aria-live="polite"><div class="fam" style="background:' + COL(f) + '"><span>' + esc(FAMILIES[f][0]) + '</span><span>Card ' + (k + 1) + ' of 4</span></div><div class="in">' +
+      '<div class="ti">' + esc(c[0]) + '</div><div class="st">' + esc(c[1]) + '</div><div class="tf">' + btn(true) + btn(false) + '</div>' +
+      (a ? '<div class="fb ' + (a.ok ? "good" : "bad") + '"><b>' + (a.ok ? "Correct! +1 point" : "Not quite. The answer is " + (c[2] ? "True" : "False") + ".") + '</b>' + esc(c[3]) + '</div>' : "") +
+      '</div></article>' + (a ? '<div><button class="btn" id="nextBtn" type="button">' + (S.deck.length ? "Next group" : "See final scores") + '</button></div>' : "");
+    st.querySelectorAll(".tfb").forEach(b => b.addEventListener("click", () => answer(b.dataset.v === "true")));
+    const nb = $("nextBtn"); if (nb) { nb.addEventListener("click", next); nb.focus(); }
+  }
+  if (over) {
+    const r = S.teams.slice().sort((a, b) => points(b) - points(a)), top = points(r[0]);
+    $("finalList").innerHTML = r.map((t, i) => "<li>" + (points(t) === top ? "🏆 " : (i + 1) + ". ") + esc(t.name) + ": " + points(t) + " points (" + t.cards.length + " cards, " + famsWon(S.teams.indexOf(t)).length + (famsWon(S.teams.indexOf(t)).length === 1 ? " family won" : " families won") + ")</li>").join("");
+  }
+}
+
+$("drawBtn").addEventListener("click", draw);
+$("againBtn").addEventListener("click", newGame);
+$("newGameBtn").addEventListener("click", () => { newGame(); $("settings").open = false; });
+function setProj(on){ document.body.classList.toggle("proj", on); $("fsBtn").textContent = on ? "Exit projector mode" : "Projector mode"; }
+$("fsBtn").addEventListener("click", () => {
+  const on = !document.body.classList.contains("proj"); setProj(on);
+  try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("proj")) setProj(false); });
+
+function start(data){ if (data && data.S && data.S.deck) { S = data.S; render(); } else newGame(); }
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
